@@ -178,7 +178,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setDownloadModalOpen(true)}
-              className="glass-box w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white border-[#C6140B]/70 hover:bg-[#C6140B] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-[#C6140B] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>تحميل تطبيق I CINEMA</span>
