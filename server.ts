@@ -1023,6 +1023,44 @@ async function startServer() {
     res.sendFile(zipPath);
   });
 
+  app.get('/export/i-cinema-static-and-worker.zip', (_req: Request, res: Response) => {
+    const zipPath = path.resolve(__dirname, 'export', 'i-cinema-static-and-worker.zip');
+    if (!fs.existsSync(zipPath)) {
+      res
+        .status(404)
+        .set('X-Robots-Tag', ROBOTS_NOINDEX_DIRECTIVE)
+        .type('text/plain; charset=utf-8')
+        .send('Static export archive not found');
+      return;
+    }
+    res.set({
+      'Content-Type': 'application/zip',
+      'Content-Disposition': 'attachment; filename="i-cinema-static-and-worker.zip"',
+      'X-Robots-Tag': ROBOTS_NOINDEX_DIRECTIVE,
+      'Cache-Control': 'no-store',
+    });
+    res.sendFile(zipPath);
+  });
+
+  app.get('/export/worker.js', (_req: Request, res: Response) => {
+    const workerPath = path.resolve(__dirname, 'worker.js');
+    if (!fs.existsSync(workerPath)) {
+      res
+        .status(404)
+        .set('X-Robots-Tag', ROBOTS_NOINDEX_DIRECTIVE)
+        .type('text/plain; charset=utf-8')
+        .send('worker.js not found');
+      return;
+    }
+    res.set({
+      'Content-Type': 'application/javascript; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="worker.js"',
+      'X-Robots-Tag': ROBOTS_NOINDEX_DIRECTIVE,
+      'Cache-Control': 'no-store',
+    });
+    res.sendFile(workerPath);
+  });
+
   app.get('/robots.txt', (_req: Request, res: Response) => {
     res
       .status(200)
