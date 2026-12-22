@@ -13,65 +13,86 @@ type SequenceStep = {
   arText: string;
   durationMs: number;
   visible: boolean;
+  iColor: 'red' | 'yellow';
   label: string;
 };
 
-// Exact 3s display + 2s I-only interactive pause cadence
+// Exact user timing: 5s stationary pause (red #C6140B) + 4s CHAT (I turns yellow) + 5s stationary pause (red #C6140B) + 4s CINEMA (I stays red)
 const SEQUENCE: SequenceStep[] = [
   {
     id: 'pause-1',
     key: 'brand',
     enText: '',
     arText: '',
-    durationMs: 2000,
+    durationMs: 5000,
     visible: false,
+    iColor: 'red',
     label: 'العودة إلى الأعلى',
   },
   {
     id: 'chat',
     key: 'chat',
     enText: 'CHAT',
-    arText: 'آي شات',
-    durationMs: 3000,
+    arText: 'الشات',
+    durationMs: 4000,
     visible: true,
-    label: 'الانتقال إلى قسم I CHAT',
+    iColor: 'yellow',
+    label: 'الانتقال إلى قسم الشات',
   },
   {
     id: 'pause-2',
     key: 'brand',
     enText: '',
     arText: '',
-    durationMs: 2000,
+    durationMs: 5000,
     visible: false,
+    iColor: 'red',
     label: 'العودة إلى الأعلى',
   },
   {
     id: 'cinema',
     key: 'cinema',
     enText: 'CINEMA',
-    arText: 'آي سينما',
-    durationMs: 3000,
+    arText: 'السينما',
+    durationMs: 4000,
     visible: true,
-    label: 'الانتقال إلى قسم I CINEMA',
+    iColor: 'red',
+    label: 'الانتقال إلى قسم السينما',
   },
 ];
 
-// Pure straight vertical bar I (#C6140B solid uniform red, no serifs, no neon)
-export const StraightRedI: React.FC<{ size?: 'sm' | 'md' | 'xl' }> = ({
-  size = 'md',
-}) => {
+// Tall straight glassy bar I (#C6140B red or #FACC15 yellow during CHAT, zero serifs, zero neon)
+export const StraightRedI: React.FC<{
+  size?: 'sm' | 'md' | 'xl';
+  colorMode?: 'red' | 'yellow';
+}> = ({ size = 'md', colorMode = 'red' }) => {
   const sizeClass =
     size === 'sm'
-      ? 'w-[4px] h-7'
+      ? 'w-[5px] h-7'
       : size === 'xl'
-        ? 'w-[10px] sm:w-[12px] h-20 sm:h-24'
-        : 'w-[5px] sm:w-[6px] h-11 sm:h-12';
+        ? 'w-[12px] sm:w-[14px] h-20 sm:h-24'
+        : 'w-[6px] sm:w-[7px] h-9 sm:h-10';
+
+  const baseColor = colorMode === 'yellow' ? '#FACC15' : '#C6140B';
 
   return (
     <span
-      className={`block ${sizeClass} bg-[#C6140B] shrink-0 select-none`}
+      className={`relative block ${sizeClass} shrink-0 select-none transition-colors duration-500 border border-white/30 backdrop-blur-md overflow-hidden`}
+      style={{
+        backgroundColor: baseColor,
+        boxShadow: 'inset 1px 1px 0 rgba(255,255,255,0.45)',
+      }}
       aria-hidden="true"
-    />
+    >
+      {/* Subtle internal glass reflection sheen */}
+      <span
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(155deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 45%, rgba(0,0,0,0.12) 100%)',
+        }}
+      />
+    </span>
   );
 };
 
@@ -94,40 +115,43 @@ export const InteractiveBrandHeader: React.FC<InteractiveBrandHeaderProps> = ({
   return (
     <button
       type="button"
-      dir="ltr"
+      dir="rtl"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onClick={() => onSelectService?.(current.key)}
       aria-label={current.label}
-      className="group relative flex items-center justify-start h-12 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-md cursor-pointer shrink-0"
+      className="group relative flex items-center justify-start h-10 sm:h-11 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 cursor-pointer shrink-0"
     >
-      {/* Stationary tall straight solid #C6140B I spanning full height of both lines */}
+      {/* Edge-pinned tall straight glassy I bar switching between #C6140B (red) and #FACC15 (yellow during CHAT) */}
       <span className="relative z-10 flex items-center justify-center">
-        <StraightRedI size="md" />
+        <StraightRedI size="md" colorMode={current.iColor} />
       </span>
 
-      {/* Two-line reveal emerging from behind the stationary I (3s active, 2s I-only pause) */}
-      <span className="relative overflow-hidden h-11 sm:h-12 w-[112px] sm:w-[132px] ml-2.5 flex items-center">
+      {/* Compact, tightly stacked, bold Almarai + English glassy names emerging inward from inside the edge bar */}
+      <span className="relative overflow-hidden h-9 sm:h-10 w-[86px] sm:w-[98px] mr-2 flex items-center">
         {SEQUENCE.filter((s) => s.visible).map((item) => {
           const isActive = current.id === item.id;
-          const solidColorClass =
-            item.key === 'chat' ? 'text-[#FACC15]' : 'text-[#FFFFFF]';
+          const textGlassClass =
+            item.key === 'chat' ? 'text-glass-yellow' : 'text-glass-white';
 
           return (
             <span
               key={item.id}
-              className={`absolute left-0 inset-y-0 flex flex-col justify-between py-0.5 whitespace-nowrap transition-all duration-500 ease-out ${solidColorClass} ${
+              className={`absolute right-0 inset-y-0 flex flex-col justify-center gap-[2px] whitespace-nowrap transition-all duration-500 ease-out ${
                 isActive
                   ? 'opacity-100 translate-x-0'
-                  : 'opacity-0 -translate-x-8 pointer-events-none'
+                  : 'opacity-0 translate-x-7 pointer-events-none'
               }`}
             >
-              <span className="font-logo-wide text-sm sm:text-base leading-none uppercase tracking-wider">
+              <span
+                dir="ltr"
+                className={`font-logo-wide text-[11px] sm:text-xs font-extrabold leading-[1.05] uppercase tracking-wider text-right ${textGlassClass}`}
+              >
                 {item.enText}
               </span>
               <span
                 dir="rtl"
-                className="font-arabic-display text-xs sm:text-sm font-bold leading-none text-right"
+                className={`font-almarai text-[11px] sm:text-xs font-extrabold leading-[1.05] text-right ${textGlassClass}`}
               >
                 {item.arText}
               </span>
@@ -142,7 +166,6 @@ export const InteractiveBrandHeader: React.FC<InteractiveBrandHeaderProps> = ({
 export const AnimatedYellowWhiteChatEmblem: React.FC = () => {
   return (
     <div className="relative flex items-center justify-center select-none">
-      {/* Enlarged standalone animated yellow + white circular emblem (no text label) */}
       <div className="glass-box relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center border-yellow-300/35">
         <div
           className="w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center animate-yellow-white-flow"

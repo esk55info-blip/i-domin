@@ -74,9 +74,9 @@ export default function App() {
         />
       </div>
 
-      {/* Top Navigation Bar (#04151F Glass Surface): Right = Tall Straight #C6140B I, Left = 3 Clean Lines Only */}
+      {/* Top Navigation Bar (#04151F Glass Surface): Right Edge = Tall Straight Glassy I, Left Edge = 3 Clean Lines Only */}
       <header className="glass-bar sticky top-0 z-40 border-b">
-        <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <div className="w-full px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
           {/* Far Right (RTL start): Tall Straight #C6140B I + Dual-Line 3s/2s Reveal */}
           <InteractiveBrandHeader onSelectService={handleBrandHeaderSelect} />
 
@@ -157,7 +157,7 @@ export default function App() {
             عالم واحد يجمع العائلة
           </p>
 
-          <h1 className="font-arabic-display text-3xl sm:text-5xl lg:text-[3.4rem] font-bold text-white leading-[1.24] tracking-tight max-w-4xl mx-auto [text-wrap:balance]">
+          <h1 className="font-arabic-display text-3xl sm:text-5xl lg:text-[3.4rem] font-bold text-glass-white leading-[1.24] tracking-tight max-w-4xl mx-auto [text-wrap:balance]">
             ترفيه سينمائي شامل لكل الفئات، وتعارف عفوي برسائل مؤقتة
           </h1>
 
@@ -305,7 +305,7 @@ export default function App() {
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-white">
+                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-glass-white">
                     مكتبة شاملة تجمع الأفلام والمسلسلات لكل الفئات
                   </h2>
                   <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
@@ -384,7 +384,7 @@ export default function App() {
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-white">
+                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-glass-white">
                     تعارف مع أشخاص مجهولين الهوية وتحديات تفاعلية
                   </h2>
                   <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
@@ -448,7 +448,7 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
               <p className="text-xs font-bold text-[#FACC15] mb-2">التطوير المستمر</p>
-              <h2 className="font-arabic-display text-2xl sm:text-3xl font-bold text-white leading-snug [text-wrap:balance]">
+              <h2 className="font-arabic-display text-2xl sm:text-3xl font-bold text-glass-white leading-snug [text-wrap:balance]">
                 قريباً: غرف المشاهدة الجماعية والدردشة التفاعلية
               </h2>
               <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
