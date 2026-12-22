@@ -2,58 +2,88 @@
 
 @layer base {
   html {
-    font-family: "Almarai", system-ui, -apple-system, sans-serif;
-    background-color: #080a12;
-    color: #f8fafc;
+    font-family: "Dubai", "Almarai", "Readex Pro", system-ui, -apple-system, sans-serif;
+    background-color: #020f17;
+    color: #ffffff;
   }
 
   body {
-    background-color: #080a12;
-    color: #f8fafc;
+    background-color: #020f17;
+    color: #ffffff;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 }
 
-.font-brand {
-  font-family: "Ethnocentric Rg", "Ethnocentric", "Orbitron", sans-serif;
-  letter-spacing: 0.04em;
+.font-arabic-display {
+  font-family: "Readex Pro", "Dubai", "Almarai", sans-serif;
 }
 
-@keyframes ambientDriftOne {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.52;
+.font-arabic-body {
+  font-family: "Almarai", "Dubai", sans-serif;
+}
+
+.font-latin {
+  font-family: "Plus Jakarta Sans", "Outfit", sans-serif;
+}
+
+.font-logo-wide {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+}
+
+@keyframes yellowWhiteFlow {
+  0% {
+    background-position: 0% 50%;
   }
   50% {
-    transform: translate3d(-3%, 4%, 0) scale(1.06);
-    opacity: 0.68;
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
   }
 }
 
-@keyframes ambientDriftTwo {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.42;
-  }
-  50% {
-    transform: translate3d(4%, -3%, 0) scale(1.08);
-    opacity: 0.56;
-  }
+.animate-yellow-white-flow {
+  background-size: 220% 220%;
+  animation: yellowWhiteFlow 4.5s ease-in-out infinite;
 }
 
-.animate-ambient-one {
-  animation: ambientDriftOne 18s ease-in-out infinite;
+/* Calm Glassmorphic Surface (#101E29 base with soft specular top highlight) */
+.glass-box {
+  background: linear-gradient(
+    160deg,
+    rgba(16, 30, 41, 0.88) 0%,
+    rgba(16, 30, 41, 0.72) 100%
+  );
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 20px 44px -18px rgba(0, 0, 0, 0.6);
 }
 
-.animate-ambient-two {
-  animation: ambientDriftTwo 22s ease-in-out infinite;
+/* Glassmorphic Header & Horizontal Bar Surface (#04151F base) */
+.glass-bar {
+  background: rgba(4, 21, 31, 0.86);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.glass-control {
+  background: rgba(16, 30, 41, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-ambient-one,
-  .animate-ambient-two {
+  .animate-yellow-white-flow {
     animation: none;
   }
 }

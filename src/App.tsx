@@ -7,25 +7,28 @@ import React, { useState } from 'react';
 import {
   ArrowUpLeft,
   Download,
-  Film,
-  Lock,
-  Menu,
+  ExternalLink,
+  Gamepad2,
+  Globe,
   MessageCircle,
-  Send,
   ShieldCheck,
+  Sparkles,
   Tv,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import {
+  AnimatedYellowWhiteChatEmblem,
   BrandServiceKey,
-  ICMonogramEmblem,
   InteractiveBrandHeader,
+  StraightRedI,
 } from './components/BrandMark';
 import { SideDrawer } from './components/SideDrawer';
 import { DownloadModal } from './components/DownloadModal';
+import { CompactSocialIcons, SOCIAL_LINKS } from './components/SocialLinks';
 
 const CINEMA_SHOWCASE_IMG = '/src/assets/images/showcase_i_cinema_1797924212475.jpg';
-const CHAT_SHOWCASE_IMG = '/src/assets/images/showcase_i_chat_1797924212773.jpg';
+const CHAT_SHOWCASE_IMG = '/src/assets/images/showcase_i_chat_live_1797930506493.jpg';
 
 export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -51,53 +54,36 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#080A12] text-[#F8FAFC] selection:bg-orange-500/30 selection:text-white">
-      {/* Living calm ambient background (Charcoal + Deep Indigo + Subtle Warm Red-Orange) */}
+    <div className="relative min-h-screen w-full bg-[#020F17] text-white selection:bg-[#C6140B]/40 selection:text-white">
+      {/* Subtle Calm Glass Depth Layer (Zero Neon, Preserving Pure #020F17 Tone) */}
       <div
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         aria-hidden="true"
       >
         <div
-          className="absolute -top-32 -right-24 w-[620px] h-[620px] rounded-full blur-[130px] animate-ambient-one"
+          className="absolute -top-40 right-[-6%] w-[560px] h-[560px] rounded-full blur-[150px] opacity-35"
           style={{
-            background:
-              'radial-gradient(circle, rgba(49,46,129,0.55) 0%, rgba(17,24,39,0) 72%)',
+            background: 'radial-gradient(circle, #101E29 0%, transparent 72%)',
           }}
         />
         <div
-          className="absolute top-[28%] -left-28 w-[540px] h-[540px] rounded-full blur-[140px] animate-ambient-two"
+          className="absolute bottom-[-120px] left-[-6%] w-[520px] h-[520px] rounded-full blur-[150px] opacity-30"
           style={{
-            background:
-              'radial-gradient(circle, rgba(234,88,12,0.22) 0%, rgba(185,28,28,0.12) 45%, rgba(8,10,18,0) 75%)',
-          }}
-        />
-        <div
-          className="absolute bottom-[-120px] right-[20%] w-[580px] h-[480px] rounded-full blur-[140px]"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(67,56,202,0.26) 0%, rgba(8,10,18,0) 72%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.5) 1px, transparent 1px)',
-            backgroundSize: '72px 72px',
+            background: 'radial-gradient(circle, #04151F 0%, transparent 72%)',
           }}
         />
       </div>
 
-      {/* Top Navigation Bar (RTL: Right = Interactive Brand I, Center = Links, Left = Quick Drawer Trigger) */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#080A12]/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-8">
-          {/* Right Zone: Stationary slanted dotted I + dynamic product reveal */}
+      {/* Top Navigation Bar (#04151F Glass Surface): Right = Tall Straight #C6140B I, Left = 3 Clean Lines Only */}
+      <header className="glass-bar sticky top-0 z-40 border-b">
+        <div className="w-full max-w-[1440px] mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+          {/* Far Right (RTL start): Tall Straight #C6140B I + Dual-Line 3s/2s Reveal */}
           <InteractiveBrandHeader onSelectService={handleBrandHeaderSelect} />
 
-          {/* Center Zone: Clean single-line navigation links */}
+          {/* Center Nav Links */}
           <nav
             aria-label="التنقل الرئيسي"
-            className="hidden lg:flex items-center gap-7 text-sm font-normal text-white/70"
+            className="hidden lg:flex items-center gap-7 text-sm font-normal text-white/75"
           >
             <a
               href="#hero"
@@ -109,13 +95,13 @@ export default function App() {
               href="#apps"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
             >
-              التطبيقات
+              الشعارات
             </a>
             <a
               href="#showcase"
               className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
             >
-              المزايا
+              المكتبة والشات
             </a>
             <a
               href="#upcoming"
@@ -131,67 +117,68 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Left Zone: Sidebar Drawer Trigger Button */}
+          {/* Far Left (RTL end): Three Clean Lines ONLY (No text, no background, no frame) */}
           <div className="flex items-center shrink-0">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              aria-label="فتح القائمة الجانبية"
+              aria-label="فتح القائمة"
               aria-expanded={drawerOpen}
-              className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-lg border border-white/12 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/25 text-sm font-medium text-white transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70"
+              className="group p-2 bg-transparent border-0 flex flex-col items-end justify-center gap-[6px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-md"
             >
-              <Menu className="w-4 h-4 text-orange-400 shrink-0" />
-              <span>القائمة</span>
+              <span className="block w-6 h-[2px] bg-white rounded-full transition-all duration-200 group-hover:w-7" />
+              <span className="block w-6 h-[2px] bg-white rounded-full transition-all duration-200" />
+              <span className="block w-6 h-[2px] bg-white rounded-full transition-all duration-200 group-hover:w-4" />
             </button>
           </div>
         </div>
       </header>
 
       <main className="relative z-10">
-        {/* Section 1: Calm Corporate Welcoming Hero */}
+        {/* Compact Icon-Only Upper Social Strip */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-7 flex justify-center">
+          <CompactSocialIcons />
+        </div>
+
+        {/* Hero Section */}
         <section
           id="hero"
-          className="max-w-5xl mx-auto px-5 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-24 text-center"
+          className="max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-16 sm:pt-12 sm:pb-24 text-center"
         >
-          <p className="text-xs sm:text-sm font-light text-white/60 tracking-wide mb-5">
-            <span className="font-brand text-orange-400/90" dir="ltr">
-              I CINEMA
-            </span>
-            <span className="mx-2.5 text-white/30" aria-hidden="true">
+          <p className="font-latin text-xs sm:text-sm font-semibold tracking-wide text-white/75">
+            <span className="text-white">I CINEMA</span>
+            <span className="mx-2.5 text-white/35" aria-hidden="true">
               ·
             </span>
-            <span className="font-brand text-indigo-300/90" dir="ltr">
-              I CHAT
-            </span>
-            <span className="mx-2.5 text-white/30" aria-hidden="true">
-              ·
-            </span>
-            <span>عالم واحد يجمع العائلة والخصوصية</span>
+            <span className="text-[#FACC15]">I CHAT</span>
           </p>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-white leading-[1.22] tracking-tight max-w-4xl mx-auto [text-wrap:balance]">
-            مشاهدة عائلية ممتعة، وتواصل سري برسائل مؤقتة في مكان واحد
+          <p className="mt-4 mb-8 font-arabic-display text-sm sm:text-base font-medium text-white/90">
+            عالم واحد يجمع العائلة
+          </p>
+
+          <h1 className="font-arabic-display text-3xl sm:text-5xl lg:text-[3.4rem] font-bold text-white leading-[1.24] tracking-tight max-w-4xl mx-auto [text-wrap:balance]">
+            ترفيه سينمائي شامل لكل الفئات، وتعارف عفوي برسائل مؤقتة
           </h1>
 
-          <p className="mt-6 text-base sm:text-lg font-light text-white/70 max-w-2xl mx-auto leading-relaxed">
-            صممنا منظومة متكاملة تمنحك راحة البال؛ مكتبة غنية بالأفلام والمسلسلات مع
-            فلتر خاص لحماية الأطفال والعائلة عبر{' '}
-            <span className="font-bold text-white" dir="ltr">
+          <p className="font-arabic-body mt-6 text-base sm:text-lg font-normal text-white/75 max-w-2xl mx-auto leading-relaxed">
+            اكتشف مكتبة متجددة من الأفلام والمسلسلات تناسب الأطفال والعائلة والأفراد في{' '}
+            <span className="font-latin font-bold text-white" dir="ltr">
               I CINEMA
             </span>
-            ، إلى جانب مساحة تعارف سريعة وسرية بين شخصين غريبين عبر{' '}
-            <span className="font-bold text-white" dir="ltr">
+            ، أو ادخل فوراً في محادثات سريعة بين أشخاص مجهولين الهوية مع ترجمة
+            تلقائية وتحديات تفاعلية في{' '}
+            <span className="font-latin font-bold text-[#FACC15]" dir="ltr">
               I CHAT
-            </span>{' '}
-            تختفي رسائلها تلقائياً دون أثر.
+            </span>
+            .
           </p>
 
-          {/* Primary Actions */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => setDownloadModalOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-gradient-to-l from-[#E8482C] to-[#F97316] shadow-[0_12px_35px_-10px_rgba(239,68,68,0.55)] hover:brightness-110 active:scale-[0.99] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="glass-box w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white border-[#C6140B]/70 hover:bg-[#C6140B] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>تحميل تطبيق I CINEMA</span>
@@ -201,129 +188,91 @@ export default function App() {
               href="https://chat.i-cinema.live"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-slate-100 bg-[#12172E]/80 border border-indigo-400/25 hover:bg-indigo-950/90 hover:border-indigo-300/45 transition-all whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-all whitespace-nowrap shrink-0"
             >
-              <MessageCircle className="w-4 h-4 text-indigo-300 shrink-0" />
-              <span>فتح منصة I CHAT</span>
-              <ArrowUpLeft className="w-4 h-4 text-white/60 shrink-0" />
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>الدخول إلى I CHAT</span>
+              <ArrowUpLeft className="w-4 h-4 shrink-0" />
             </a>
           </div>
         </section>
 
-        {/* Section 2: Circular Services + Central Ethnocentric IC Emblem */}
+        {/* Section 2: Open Brand Strip (#04151F Divider Bar Accent, Center Straight #C6140B I, Animated Yellow/White Chat Mark) */}
         <section
           id="apps"
-          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/[0.07]"
+          className="border-t border-white/10 bg-[#04151F]/55 backdrop-blur-md"
         >
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white [text-wrap:balance]">
-              تطبيقان متكاملان بشعار وهوية واحدة
-            </h2>
-            <p className="mt-3 text-sm sm:text-base font-light text-slate-300/80">
-              اختر الخدمة التي تناسب وقتك الآن، سواء كنت تبحث عن سهرة عائلية آمنة أو
-              دردشة هادئة ومؤقتة.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-8 items-center">
-            {/* Circle 1: I CINEMA */}
-            <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08] hover:border-orange-400/35 transition-colors">
-              <div
-                dir="ltr"
-                className="w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center bg-gradient-to-b from-[#171222] to-[#0B0D18] border border-orange-500/30 shadow-[0_16px_45px_-16px_rgba(239,68,68,0.45)] mb-6"
-              >
-                <Film className="w-6 h-6 text-orange-400 mb-2" />
-                <span
-                  className="font-brand text-sm sm:text-base font-extrabold tracking-wider"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(90deg, #FFFFFF 0%, #FDBA74 60%, #EF4444 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-10 items-center">
+              {/* Right: I CINEMA Frameless */}
+              <div className="flex flex-col items-center md:items-start text-center md:text-right">
+                <div className="flex items-center gap-2.5 mb-3">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#C6140B]" aria-hidden="true" />
+                  <span
+                    className="font-logo-wide text-lg sm:text-xl text-white tracking-wider"
+                    dir="ltr"
+                  >
+                    I CINEMA
+                  </span>
+                </div>
+                <p className="font-arabic-body text-sm sm:text-base text-white/75 leading-relaxed max-w-xs">
+                  مكتبة شاملة من الأفلام والمسلسلات تلائم الأطفال والعائلة والأفراد في
+                  تجربة مشاهدة هادئة ومريحة.
+                </p>
+                <div className="mt-5 h-[2px] w-24 bg-gradient-to-l from-[#C6140B] via-white/70 to-transparent" />
+                <button
+                  type="button"
+                  onClick={() => setDownloadModalOpen(true)}
+                  className="glass-control mt-6 inline-flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-bold text-white hover:border-[#C6140B] transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  I CINEMA
-                </span>
+                  <Download className="w-4 h-4 text-[#C6140B] shrink-0" />
+                  <span>تحميل التطبيق</span>
+                </button>
               </div>
 
-              <h3 className="text-lg font-bold text-white">مكتبة السينما العائلية</h3>
-              <p className="mt-2 text-sm font-light text-white/65 leading-relaxed max-w-xs">
-                أفلام ومسلسلات متنوعة مع فلتر تصفية مخصص للأطفال والعائلة، وغرف
-                مشاهدة جماعية قريباً.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setDownloadModalOpen(true)}
-                className="mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-l from-[#E8482C] to-[#F97316] hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Download className="w-4 h-4 shrink-0" />
-                <span>تحميل التطبيق</span>
-              </button>
-            </div>
-
-            {/* Center Circle: Custom Ethnocentric IC Monogram */}
-            <div className="flex flex-col items-center text-center py-4">
-              <ICMonogramEmblem />
-              <p className="mt-5 font-brand text-xs tracking-widest text-white/55" dir="ltr">
-                IC · OFFICIAL MARK
-              </p>
-              <p className="mt-2 text-sm font-light text-slate-300/80 max-w-[230px] leading-relaxed">
-                شعار يجمع بين الترفيه السينمائي الهادئ والتواصل السري الآمن.
-              </p>
-            </div>
-
-            {/* Circle 2: I CHAT */}
-            <div className="flex flex-col items-center text-center p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08] hover:border-indigo-400/35 transition-colors">
-              <div
-                dir="ltr"
-                className="w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center bg-gradient-to-b from-[#131936] to-[#0B0D18] border border-indigo-400/30 shadow-[0_16px_45px_-16px_rgba(99,102,241,0.45)] mb-6"
-              >
-                <MessageCircle className="w-6 h-6 text-indigo-300 mb-2" />
-                <span
-                  className="font-brand text-sm sm:text-base font-extrabold tracking-wider"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(90deg, #FFFFFF 0%, #C7D2FE 60%, #818CF8 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
-                >
-                  I CHAT
-                </span>
+              {/* Center: Enlarged Standalone Straight #C6140B I inside #101E29 Glass Circle */}
+              <div className="flex flex-col items-center justify-center text-center py-4">
+                <div className="glass-box w-36 h-36 sm:w-44 sm:h-44 rounded-full flex items-center justify-center">
+                  <StraightRedI size="xl" />
+                </div>
+                <p className="mt-5 font-arabic-body text-xs sm:text-sm text-white/65 max-w-[220px]">
+                  بوابة موحدة تجمع الترفيه السينمائي والتواصل الفوري
+                </p>
               </div>
 
-              <h3 className="text-lg font-bold text-white">دردشة تعارف مؤقتة</h3>
-              <p className="mt-2 text-sm font-light text-white/65 leading-relaxed max-w-xs">
-                محادثات سرية ومباشرة بين شخصين برسائل مؤقتة لا تبقى محفوظة، عبر
-                نطاق الويب السريع.
-              </p>
-
-              <a
-                href="https://chat.i-cinema.live"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-6 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-indigo-950/90 border border-indigo-400/35 hover:bg-indigo-900/80 transition-all whitespace-nowrap shrink-0"
-              >
-                <span>الذهاب إلى الدومين</span>
-                <ArrowUpLeft className="w-4 h-4 text-indigo-300 shrink-0" />
-              </a>
+              {/* Left: Enlarged Animated Yellow + White Chat Emblem ONLY (No Written Name) + Domain Display */}
+              <div className="flex flex-col items-center md:items-end text-center md:text-left">
+                <AnimatedYellowWhiteChatEmblem />
+                <p className="mt-5 font-arabic-body text-sm text-white/75 max-w-xs md:text-left">
+                  دردشة وتعارف مباشر برسائل مؤقتة وترجمة فورية وتحديات ممتعة
+                </p>
+                <a
+                  href="https://chat.i-cinema.live"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="glass-control mt-5 inline-flex items-center gap-2.5 px-5 py-3 rounded-xl font-latin text-sm font-bold text-[#FACC15] hover:bg-[#FACC15] hover:text-[#020F17] transition-all whitespace-nowrap shrink-0"
+                >
+                  <span>chat.i-cinema.live</span>
+                  <ExternalLink className="w-4 h-4 shrink-0" />
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Two Visual Showcase Cards with Descriptive Prose */}
+        {/* Section 3: Glassmorphic Service Showcase Cards (#101E29 Glass Boxes) */}
         <section
           id="showcase"
-          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/[0.07]"
+          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-            {/* Showcase 1: I CINEMA */}
+            {/* Card 1: I CINEMA (#101E29 Glass Surface) */}
             <article
               id="cinema-card"
-              className="flex flex-col rounded-2xl overflow-hidden bg-[#0D1120]/85 border border-white/10"
+              className="glass-box flex flex-col rounded-2xl overflow-hidden"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#12162A]">
+              <div className="relative aspect-video w-full overflow-hidden bg-[#04151F]">
                 {!cinemaImgError ? (
                   <img
                     src={CINEMA_SHOWCASE_IMG}
@@ -333,90 +282,101 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1A1325] via-[#101426] to-[#080A12] p-6 text-center">
-                    <Tv className="w-10 h-10 text-orange-400 mb-3" />
-                    <span className="font-brand text-sm text-white" dir="ltr">
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#101E29] p-6 text-center">
+                    <Tv className="w-10 h-10 text-[#C6140B] mb-3" />
+                    <span className="font-logo-wide text-sm text-white" dir="ltr">
                       I CINEMA
                     </span>
                   </div>
                 )}
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#0D1120] via-black/25 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#101E29] via-black/20 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="absolute bottom-4 right-5 left-5 flex items-center justify-between gap-4">
-                  <span className="font-brand text-sm font-bold text-white" dir="ltr">
+                  <span className="font-logo-wide text-sm text-white" dir="ltr">
                     I CINEMA
                   </span>
-                  <span className="text-xs font-light text-white/75">
-                    مكتبة شاملة · فلتر عائلي
+                  <span className="text-xs font-medium text-white/90">
+                    مكتبة شاملة · لجميع الفئات
                   </span>
                 </div>
               </div>
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white">
-                    مكتبة أفلام ومسلسلات مصممة لراحة العائلة
-                  </h3>
-                  <p className="mt-3 text-sm sm:text-base font-light text-white/70 leading-relaxed">
-                    يوفر تطبيق{' '}
-                    <span className="font-bold text-white" dir="ltr">
-                      I CINEMA
+                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-white">
+                    مكتبة شاملة تجمع الأفلام والمسلسلات لكل الفئات
+                  </h2>
+                  <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                    استمتع بمحتوى متكامل يضم{' '}
+                    <span className="font-bold text-white">
+                      محتوى عائلي، فردي، للأطفال، وعام
                     </span>{' '}
-                    تشكيلة واسعة ومتجددة من الأعمال العالمية والعربية بجودة عالية، مع
-                    أدوات تصفية ذكية تتيح تفعيل الوضع العائلي أو وضع الأطفال لإخفاء أي
-                    محتوى غير مناسب تلقائياً، لتستمتع العائلة بالمشاهدة بأمان وهدوء.
+                    في مكتبة واحدة منظمة. نوفر لك{' '}
+                    <span className="font-bold text-white">تصفية المحتوى</span> بدقة
+                    وسهولة لتناسب ذوق كل مشاهد وتجعل وقت العائلة والأطفال أكثر أماناً
+                    ومتعة على جميع الشاشات.
                   </p>
+
+                  <div className="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm text-white/85">
+                    <ShieldCheck className="w-4 h-4 text-[#C6140B] shrink-0" />
+                    <span>محتوى عائلي</span>
+                    <span className="text-white/30" aria-hidden="true">·</span>
+                    <span>للأطفال</span>
+                    <span className="text-white/30" aria-hidden="true">·</span>
+                    <span>فردي</span>
+                    <span className="text-white/30" aria-hidden="true">·</span>
+                    <span>محتوى عام</span>
+                    <span className="text-white/30" aria-hidden="true">·</span>
+                    <span>تصفية المحتوى</span>
+                  </div>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-xs text-slate-300/80">
-                    <ShieldCheck className="w-4 h-4 text-orange-400 shrink-0" />
-                    <span>تصفية تلقائية لمحتوى الأطفال والعائلة</span>
-                  </div>
+                <div className="mt-7">
                   <button
                     type="button"
                     onClick={() => setDownloadModalOpen(true)}
-                    className="text-xs sm:text-sm font-bold text-orange-400 hover:text-orange-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-[#C6140B] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
                   >
-                    عرض خيارات التحميل
+                    <Download className="w-4 h-4 shrink-0" />
+                    <span>تحميل تطبيق I CINEMA</span>
                   </button>
                 </div>
               </div>
             </article>
 
-            {/* Showcase 2: I CHAT */}
+            {/* Card 2: I CHAT (#101E29 Glass Surface with Yellow & White Identity) */}
             <article
               id="chat-card"
-              className="flex flex-col rounded-2xl overflow-hidden bg-[#0D1120]/85 border border-white/10"
+              className="glass-box flex flex-col rounded-2xl overflow-hidden border-yellow-400/25"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#12162A]">
+              <div className="relative aspect-video w-full overflow-hidden bg-[#04151F]">
                 {!chatImgError ? (
                   <img
                     src={CHAT_SHOWCASE_IMG}
-                    alt="تجربة الدردشة المؤقتة والسرية في منصة I CHAT"
+                    alt="واجهة الدردشة المباشرة في موقع chat.i-cinema.live"
                     referrerPolicy="no-referrer"
                     onError={() => setChatImgError(true)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#131B38] via-[#0F1324] to-[#080A12] p-6 text-center">
-                    <Lock className="w-10 h-10 text-indigo-300 mb-3" />
-                    <span className="font-brand text-sm text-white" dir="ltr">
-                      I CHAT
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#101E29] p-6 text-center">
+                    <MessageCircle className="w-10 h-10 text-[#FACC15] mb-3" />
+                    <span className="font-latin text-sm font-bold text-[#FACC15]" dir="ltr">
+                      chat.i-cinema.live
                     </span>
                   </div>
                 )}
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#0D1120] via-black/25 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#101E29] via-black/15 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="absolute bottom-4 right-5 left-5 flex items-center justify-between gap-4">
-                  <span className="font-brand text-sm font-bold text-white" dir="ltr">
+                  <span className="font-logo-wide text-sm text-[#FACC15]" dir="ltr">
                     I CHAT
                   </span>
-                  <span className="text-xs font-light text-white/75" dir="ltr">
+                  <span className="font-latin text-xs font-semibold text-white/90" dir="ltr">
                     chat.i-cinema.live
                   </span>
                 </div>
@@ -424,36 +384,55 @@ export default function App() {
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-white">
-                    تعارف عفوي برسائل مؤقتة تحفظ سريتك
-                  </h3>
-                  <p className="mt-3 text-sm sm:text-base font-light text-white/70 leading-relaxed">
-                    تمنحك منصة{' '}
-                    <span className="font-bold text-white" dir="ltr">
-                      I CHAT
+                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-white">
+                    تعارف مع أشخاص مجهولين الهوية وتحديات تفاعلية
+                  </h2>
+                  <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                    منصة تعارف فورية تمنحك محادثات{' '}
+                    <span className="font-bold text-[#FACC15]">برسائل مؤقتة</span> بين{' '}
+                    <span className="font-bold text-white">أشخاص مجهولين الهوية</span>،
+                    مع{' '}
+                    <span className="font-bold text-[#FACC15]">
+                      ترجمة تلقائية بين الأشخاص
                     </span>{' '}
-                    فرصة التعرف والتحدث مع أشخاص جدد بخصوصية عالية، حيث تعتمد المحادثات
-                    على رسائل مؤقتة وسرية بين الطرفين دون تكديس سجلات أو تعقيد، وبواجهة
-                    سريعة تعمل مباشرة من المتصفح على{' '}
-                    <span className="text-indigo-300" dir="ltr">
-                      chat.i-cinema.live
+                    وإمكانية{' '}
+                    <span className="font-bold text-white">إضافة الأصدقاء</span>، إلى جانب{' '}
+                    <span className="font-bold text-[#FACC15]">
+                      ألعاب وتحديات ومهام مثل جمع الأعلام ومهام التفاعل والرسائل
                     </span>
                     .
                   </p>
+
+                  <div className="mt-5 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-white/85">
+                    <div className="flex items-center gap-2">
+                      <Globe className="w-4 h-4 text-[#FACC15] shrink-0" />
+                      <span>ترجمة تلقائية بين الأشخاص</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <UserPlus className="w-4 h-4 text-[#FACC15] shrink-0" />
+                      <span>إمكانية إضافة الأصدقاء</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Gamepad2 className="w-4 h-4 text-[#FACC15] shrink-0" />
+                      <span>ألعاب وتحديات ومهام جمع الأعلام</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MessageCircle className="w-4 h-4 text-[#FACC15] shrink-0" />
+                      <span>مهام التفاعل والرسائل المؤقتة</span>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-xs text-slate-300/80">
-                    <Lock className="w-4 h-4 text-indigo-300 shrink-0" />
-                    <span>جلسات ثنائية سرية برسائل مؤقتة</span>
-                  </div>
+                <div className="mt-7">
                   <a
                     href="https://chat.i-cinema.live"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs sm:text-sm font-bold text-indigo-300 hover:text-indigo-200 transition-colors whitespace-nowrap shrink-0"
+                    className="w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-all whitespace-nowrap"
                   >
-                    ابدأ المحادثة الآن
+                    <MessageCircle className="w-5 h-5 shrink-0" />
+                    <span>ابدأ المحادثة الآن</span>
+                    <ArrowUpLeft className="w-5 h-5 shrink-0" />
                   </a>
                 </div>
               </div>
@@ -461,45 +440,48 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 4: Upcoming Features (Watch Parties & Chat Rooms) */}
+        {/* Section 4: Upcoming Features (#101E29 Glass Boxes) */}
         <section
           id="upcoming"
-          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/[0.07]"
+          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
-              <p className="text-xs font-medium text-orange-400 mb-2">التطوير المستمر</p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white leading-snug [text-wrap:balance]">
-                قريباً في المنظومة: تجربة مشاهدة وتواصل جماعي
+              <p className="text-xs font-bold text-[#FACC15] mb-2">التطوير المستمر</p>
+              <h2 className="font-arabic-display text-2xl sm:text-3xl font-bold text-white leading-snug [text-wrap:balance]">
+                قريباً: غرف المشاهدة الجماعية والدردشة التفاعلية
               </h2>
-              <p className="mt-3 text-sm sm:text-base font-light text-white/65 leading-relaxed">
-                نعمل على إضافة ميزات جديدة تربط متعة السينما مع التفاعل الاجتماعي الهادئ
-                في بيئة آمنة ومنظمة.
+              <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                نوسع التجربة بإضافات جديدة تجمع الأهل والأصدقاء في وقت واحد بسهولة
+                وتناغم.
               </p>
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="p-6 rounded-2xl bg-white/[0.025] border border-white/[0.08]">
+              <div className="glass-box p-6 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-bold text-orange-400 tabular-nums">01.</span>
-                  <Users className="w-5 h-5 text-white/60" />
+                  <span className="text-sm font-bold text-[#C6140B] tabular-nums">01.</span>
+                  <Users className="w-5 h-5 text-white/75" />
                 </div>
-                <h3 className="text-lg font-bold text-white">غرف المشاهدة الجماعية</h3>
-                <p className="mt-2 text-sm font-light text-white/65 leading-relaxed">
-                  أنشئ غرفة خاصة لمشاهدة فيلمك أو مسلسلك المفضل في الوقت نفسه مع
-                  أصدقائك أو عائلتك أينما كانوا.
+                <h3 className="font-arabic-display text-lg font-bold text-white">
+                  غرف المشاهدة الجماعية
+                </h3>
+                <p className="font-arabic-body mt-2 text-sm text-white/75 leading-relaxed">
+                  شاهد أفلامك ومسلسلاتك مع العائلة أو الأصدقاء في اللحظة نفسها من أي
+                  مكان.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/[0.025] border border-white/[0.08]">
+              <div className="glass-box p-6 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-bold text-indigo-300 tabular-nums">02.</span>
-                  <MessageCircle className="w-5 h-5 text-white/60" />
+                  <span className="text-sm font-bold text-[#FACC15] tabular-nums">02.</span>
+                  <Sparkles className="w-5 h-5 text-white/75" />
                 </div>
-                <h3 className="text-lg font-bold text-white">غرف الدردشة الموضوعية</h3>
-                <p className="mt-2 text-sm font-light text-white/65 leading-relaxed">
-                  مساحات حوارية سريعة ومرتبطة باهتمامات السينما والنقاشات اليومية مع
-                  الحفاظ على سلاسة الاستخدام والخصوصية.
+                <h3 className="font-arabic-display text-lg font-bold text-white">
+                  غرف الدردشة والتفاعل
+                </h3>
+                <p className="font-arabic-body mt-2 text-sm text-white/75 leading-relaxed">
+                  انضم إلى غرف دردشة جديدة مع تحديات تفاعلية ومهام يومية ممتعة.
                 </p>
               </div>
             </div>
@@ -507,91 +489,36 @@ export default function App() {
         </section>
       </main>
 
-      {/* Social Accounts & Quiet Copyright Footer */}
-      <footer
-        id="social"
-        className="relative z-10 border-t border-white/[0.08] bg-[#06080F]/90"
-      >
+      {/* Footer Horizontal Bar (#04151F Glass Surface) */}
+      <footer id="social" className="glass-bar relative z-10 border-t">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/[0.07]">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
             <div>
-              <p className="font-brand text-base font-bold text-white" dir="ltr">
+              <p className="font-logo-wide text-base text-white" dir="ltr">
                 I CINEMA · I CHAT
               </p>
-              <p className="mt-2 text-sm font-light text-white/60 max-w-md">
-                تابع آخر التحديثات والإصدارات وروابط الدعم الرسمية لمنصتي السينما والدردشة.
+              <p className="font-arabic-body mt-2 text-sm text-white/70 max-w-md">
+                تواصل معنا وتابع آخر التحديثات والإضافات الجديدة عبر الحسابات الرسمية.
               </p>
             </div>
 
-            {/* Social Media Accounts Strip */}
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="https://chat.i-cinema.live"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-indigo-400/40 hover:bg-indigo-950/50 text-xs sm:text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
-              >
-                <MessageCircle className="w-4 h-4 text-indigo-300 shrink-0" />
-                <span>بوابة الشات</span>
-              </a>
-
-              <a
-                href="https://t.me"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="حساب تيليجرام"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/25 hover:bg-white/[0.08] text-xs sm:text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Send className="w-4 h-4 text-orange-400 shrink-0" />
-                <span>تيليجرام</span>
-              </a>
-
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="حساب إنستغرام"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/25 hover:bg-white/[0.08] text-xs sm:text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
-              >
-                <svg
-                  className="w-4 h-4 text-orange-400 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              {SOCIAL_LINKS.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="glass-control inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-white hover:bg-white/10 transition-all whitespace-nowrap shrink-0"
                 >
-                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-                <span>إنستغرام</span>
-              </a>
-
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="حساب منصة X"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/25 hover:bg-white/[0.08] text-xs sm:text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0"
-              >
-                <svg
-                  className="w-4 h-4 text-slate-300 shrink-0"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-                <span>منصة X</span>
-              </a>
+                  <span className="text-[#FACC15] shrink-0">{item.icon}</span>
+                  <span>{item.label}</span>
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Copyright Row */}
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-light text-white/50">
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
             <p className="tabular-nums">
               © 2026 I CINEMA &amp; I CHAT · جميع الحقوق محفوظة
             </p>
@@ -608,16 +535,15 @@ export default function App() {
                 href="https://chat.i-cinema.live"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors whitespace-nowrap"
+                className="hover:text-[#FACC15] transition-colors whitespace-nowrap"
               >
-                I CHAT
+                chat.i-cinema.live
               </a>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* Left Quick-Action Sidebar Drawer */}
       <SideDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -625,7 +551,6 @@ export default function App() {
         onNavigateSection={scrollToSection}
       />
 
-      {/* Platform Download Modal for I CINEMA */}
       <DownloadModal
         isOpen={downloadModalOpen}
         onClose={() => setDownloadModalOpen(false)}
