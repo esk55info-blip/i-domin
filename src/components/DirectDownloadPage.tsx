@@ -13,37 +13,12 @@ interface DirectDownloadPageProps {
   onBackHome: () => void;
 }
 
-const DIRECT_PLATFORMS = [
-  {
-    id: 'android-apk',
-    title: 'التحميل المباشر للأندرويد (APK)',
-    subtitle: 'ملف تثبيت مباشر وسريع لهواتف وشاشات أندرويد',
-    actionLabel: 'تحميل مباشر الآن',
-    href: 'https://i-cinema.live/app#android-apk',
-    primary: true,
-  },
-  {
-    id: 'google-play',
-    title: 'متجر Google Play',
-    subtitle: 'نسخة رسمية محدثة لجميع أجهزة أندرويد',
-    actionLabel: 'الانتقال إلى Google Play',
-    href: 'https://i-cinema.live/app#google-play',
-    primary: false,
-  },
-  {
-    id: 'ios',
-    title: 'أجهزة iPhone و iPad',
-    subtitle: 'نسخة متوافقة مع نظام iOS عبر App Store',
-    actionLabel: 'تحميل لنظام iOS',
-    href: 'https://i-cinema.live/app#ios',
-    primary: false,
-  },
-];
+const DIRECT_DOWNLOAD_URL = 'https://i-cinema.live/app#download';
 
 export const DirectDownloadPage: React.FC<DirectDownloadPageProps> = ({
   onBackHome,
 }) => {
-  const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
+  const [downloadStarted, setDownloadStarted] = useState(false);
 
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-8 pt-6 pb-20">
@@ -98,41 +73,24 @@ export const DirectDownloadPage: React.FC<DirectDownloadPageProps> = ({
           </span>
         </div>
 
-        {/* Direct Download Action Buttons */}
-        <div className="mt-9 max-w-xl mx-auto space-y-3.5 text-right">
-          {DIRECT_PLATFORMS.map((platform) => (
-            <a
-              key={platform.id}
-              href={platform.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setSelectedPlatform(platform.title)}
-              className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 rounded-xl transition-all ${
-                platform.primary
-                  ? 'bg-[#C6140B] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-110'
-                  : 'glass-control hover:bg-white/10'
-              }`}
-            >
-              <div>
-                <p className="font-almarai text-sm sm:text-base font-extrabold text-white">
-                  {platform.title}
-                </p>
-                <p className="font-almarai text-xs font-light text-white/80 mt-0.5">
-                  {platform.subtitle}
-                </p>
-              </div>
-              <span className="font-almarai inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-white whitespace-nowrap shrink-0">
-                <Download className="w-4 h-4 shrink-0" />
-                <span>{platform.actionLabel}</span>
-              </span>
-            </a>
-          ))}
+        {/* Single Prominent Direct Download Button */}
+        <div className="mt-9 max-w-sm mx-auto">
+          <a
+            href={DIRECT_DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setDownloadStarted(true)}
+            className="font-almarai w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-white bg-[#C6140B] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-110 transition-all whitespace-nowrap"
+          >
+            <Download className="w-5 h-5 shrink-0" />
+            <span>تحميل مباشر الآن</span>
+          </a>
         </div>
 
-        {selectedPlatform && (
-          <div className="mt-6 max-w-xl mx-auto p-4 rounded-xl bg-[#04151F]/80 border border-white/12 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-almarai text-slate-200">
+        {downloadStarted && (
+          <div className="mt-5 max-w-md mx-auto p-3.5 rounded-xl bg-[#04151F]/80 border border-white/12 flex items-center justify-center gap-2.5 text-xs sm:text-sm font-almarai text-slate-200">
             <CheckCircle2 className="w-4 h-4 text-[#FACC15] shrink-0" />
-            <span>تم فتح مسار التحميل المباشر: {selectedPlatform}</span>
+            <span>تم فتح رابط التحميل المباشر لتطبيق I CINEMA</span>
           </div>
         )}
       </article>

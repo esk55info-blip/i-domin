@@ -26,7 +26,12 @@ import { SideDrawer } from './components/SideDrawer';
 import { CompactSocialIcons, SOCIAL_LINKS } from './components/SocialLinks';
 import { ShareWorkPage } from './components/ShareWorkPage';
 import { DirectDownloadPage } from './components/DirectDownloadPage';
-import { AppRoute, resolveAppRoute } from './data/worksCatalog';
+import { AmbientBackground } from './components/AmbientBackground';
+import {
+  applyStaticDocumentSeo,
+  AppRoute,
+  resolveAppRoute,
+} from './data/worksCatalog';
 
 const CINEMA_SHOWCASE_IMG = '/src/assets/images/showcase_i_cinema_1797924212475.jpg';
 const CHAT_SHOWCASE_IMG = '/src/assets/images/showcase_i_chat_live_1797930506493.jpg';
@@ -83,6 +88,11 @@ export default function App() {
   const navigateToApp = () => {
     setRoute({ mode: 'app' });
     if (typeof window !== 'undefined') {
+      applyStaticDocumentSeo(
+        'I CINEMA | تحميل التطبيق المباشر — Watch Movies & Series',
+        'شاهد أحدث الأفلام والمسلسلات بجودة سينمائية فائقة على تطبيق السينما (I CINEMA). حمّل التطبيق الآن مباشرة.',
+        '/app',
+      );
       window.history.pushState({}, '', '/app');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -92,7 +102,21 @@ export default function App() {
     setRoute({ mode: 'home' });
     setActiveSection('hero');
     if (typeof window !== 'undefined') {
+      applyStaticDocumentSeo(
+        'I CINEMA & I CHAT — تجربة السينما العائلية والدردشة المؤقتة',
+        'منظومة متكاملة تجمع بين مكتبة I CINEMA العائلية للأفلام والمسلسلات وتطبيق I CHAT للدردشة السرية بالرسائل المؤقتة.',
+        '/',
+      );
       window.history.pushState({}, '', '/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const navigateToWatch = (slug: string) => {
+    const nextPath = `/watch/${encodeURIComponent(slug)}`;
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', nextPath);
+      setRoute(resolveAppRoute(nextPath, ''));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -133,24 +157,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full bg-[#020F17] text-white selection:bg-[#C6140B]/40 selection:text-white">
-      {/* Subtle Calm Glass Depth Layer (Zero Neon, Preserving Pure #020F17 Tone) */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <div
-          className="absolute -top-40 right-[-6%] w-[560px] h-[560px] rounded-full blur-[150px] opacity-35"
-          style={{
-            background: 'radial-gradient(circle, #101E29 0%, transparent 72%)',
-          }}
-        />
-        <div
-          className="absolute bottom-[-120px] left-[-6%] w-[520px] h-[520px] rounded-full blur-[150px] opacity-30"
-          style={{
-            background: 'radial-gradient(circle, #04151F 0%, transparent 72%)',
-          }}
-        />
-      </div>
+      <AmbientBackground />
 
       {/* Top Navigation Bar (#04151F Glass Surface): Right Edge = Tall Straight Glassy I, Left Edge = 3 Clean Lines Only */}
       <header className="glass-bar sticky top-0 z-40 border-b">
@@ -213,8 +220,12 @@ export default function App() {
           <ShareWorkPage
             workType={route.type}
             workId={route.id}
+            workQuery={route.query}
+            workYear={route.year}
+            invalidRoute={route.invalidRoute}
             overrides={route.overrides}
             onNavigateToApp={navigateToApp}
+            onNavigateToWatch={navigateToWatch}
             onBackHome={navigateToHome}
           />
         ) : route.mode === 'app' ? (
@@ -324,7 +335,7 @@ export default function App() {
               id="cinema-card"
               className="scroll-mt-24 glass-box flex flex-col rounded-2xl overflow-hidden"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#04151F]">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
                 {!cinemaImgError ? (
                   <img
                     src={CINEMA_SHOWCASE_IMG}
@@ -334,7 +345,7 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#101E29] p-6 text-center">
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-black/30 p-6 text-center">
                     <Tv className="w-10 h-10 text-[#C6140B] mb-3" />
                     <span className="font-logo-wide text-sm text-white" dir="ltr">
                       I CINEMA
@@ -342,7 +353,7 @@ export default function App() {
                   </div>
                 )}
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#101E29] via-black/20 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="absolute bottom-4 right-5 left-5 flex items-center justify-between gap-4">
@@ -398,12 +409,12 @@ export default function App() {
               </div>
             </article>
 
-            {/* Card 2: I CHAT (#101E29 Glass Surface with Yellow & White Identity) */}
+            {/* Card 2: I CHAT (Ultra-Transparent Borderless Glass) */}
             <article
               id="chat-card"
-              className="scroll-mt-24 glass-box flex flex-col rounded-2xl overflow-hidden border-yellow-400/25"
+              className="scroll-mt-24 glass-box flex flex-col rounded-2xl overflow-hidden"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-[#04151F]">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
                 {!chatImgError ? (
                   <img
                     src={CHAT_SHOWCASE_IMG}
@@ -413,7 +424,7 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center bg-[#101E29] p-6 text-center">
+                  <div className="w-full h-full flex flex-col items-center justify-center bg-black/30 p-6 text-center">
                     <MessageCircle className="w-10 h-10 text-[#FACC15] mb-3" />
                     <span className="font-latin text-sm font-bold text-[#FACC15]" dir="ltr">
                       chat.i-cinema.live
@@ -421,7 +432,7 @@ export default function App() {
                   </div>
                 )}
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-[#101E29] via-black/15 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
                   aria-hidden="true"
                 />
                 <div className="absolute bottom-4 right-5 left-5 flex items-center justify-between gap-4">

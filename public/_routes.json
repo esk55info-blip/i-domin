@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": [
+    "/",
+    "/app",
+    "/share",
+    "/watch/*",
+    "/api/*",
+    "/robots.txt",
+    "/sitemap.xml"
+  ],
+  "exclude": [
+    "/assets/*",
+    "/src/assets/*"
+  ]
+}

@@ -1,0 +1,13 @@
+name = "i-cinema"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[vars]
+SITE_URL = "https://i-cinema.live"
+
+# اختياري: لزيادة ثبات التخزين المؤقت للفهرسة على Cloudflare
+# 1) أنشئ KV Namespace باسم SEO_KV في لوحة Cloudflare
+# 2) أزل التعليق وضع الـ id الخاص بك
+# [[kv_namespaces]]
+# binding = "SEO_KV"
+# id = "YOUR_KV_NAMESPACE_ID"

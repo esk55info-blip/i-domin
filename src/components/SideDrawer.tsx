@@ -83,7 +83,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="القائمة الجانبية"
-        className={`glass-box absolute top-0 left-0 h-full w-80 max-w-[86vw] rounded-none border-y-0 border-l-0 flex flex-col justify-between p-6 transition-transform duration-200 ease-out ${
+        className={`glass-drawer absolute top-0 left-0 h-full w-80 max-w-[86vw] rounded-none flex flex-col justify-between p-6 transition-transform duration-200 ease-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

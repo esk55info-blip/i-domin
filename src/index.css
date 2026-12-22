@@ -76,19 +76,21 @@
   animation: yellowWhiteFlow 4.5s ease-in-out infinite;
 }
 
-/* Calm Glassmorphic Surface (#101E29 base with soft specular top highlight) */
+/* Ultra-Transparent Borderless Glass Surface (Zero Indigo Frame, Zero Outer Border) */
 .glass-box {
-  background: linear-gradient(
-    160deg,
-    rgba(16, 30, 41, 0.88) 0%,
-    rgba(16, 30, 41, 0.72) 100%
-  );
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 20px 44px -18px rgba(0, 0, 0, 0.6);
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  border: none;
+}
+
+/* Dedicated Frosted Drawer Surface (#04151F base for high legibility over content) */
+.glass-drawer {
+  background: rgba(4, 21, 31, 0.94);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
 }
 
 /* Glassmorphic Header & Horizontal Bar Surface (#04151F base) */
@@ -107,8 +109,39 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
+@keyframes ambientFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0);
+  }
+}
+
+@keyframes ambientFloatAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-12px, 14px, 0);
+  }
+}
+
+.animate-ambient-slow {
+  animation: ambientFloatSlow 16s ease-in-out infinite;
+}
+
+.animate-ambient-alt {
+  animation: ambientFloatAlt 20s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-yellow-white-flow {
+  .animate-yellow-white-flow,
+  .animate-ambient-slow,
+  .animate-ambient-alt {
     animation: none;
   }
 }
+
