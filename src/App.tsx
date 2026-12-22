@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowUpLeft,
   Download,
   ExternalLink,
+  Film,
   Gamepad2,
   Globe,
   MessageCircle,
@@ -18,25 +19,102 @@ import {
   Users,
 } from 'lucide-react';
 import {
-  AnimatedYellowWhiteChatEmblem,
   BrandServiceKey,
   InteractiveBrandHeader,
-  StraightRedI,
 } from './components/BrandMark';
 import { SideDrawer } from './components/SideDrawer';
-import { DownloadModal } from './components/DownloadModal';
 import { CompactSocialIcons, SOCIAL_LINKS } from './components/SocialLinks';
+import { ShareWorkPage } from './components/ShareWorkPage';
+import { DirectDownloadPage } from './components/DirectDownloadPage';
+import { AppRoute, resolveAppRoute } from './data/worksCatalog';
 
 const CINEMA_SHOWCASE_IMG = '/src/assets/images/showcase_i_cinema_1797924212475.jpg';
 const CHAT_SHOWCASE_IMG = '/src/assets/images/showcase_i_chat_live_1797930506493.jpg';
 
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined'
+      ? resolveAppRoute(window.location.pathname, window.location.search)
+      : { mode: 'home' },
+  );
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [cinemaImgError, setCinemaImgError] = useState(false);
   const [chatImgError, setChatImgError] = useState(false);
+  const [activeSection, setActiveSection] = useState('hero');
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(resolveAppRoute(window.location.pathname, window.location.search));
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (route.mode !== 'home') return;
+
+    const ids = ['hero', 'apps', 'showcase', 'upcoming', 'social'];
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -45% 0px',
+        threshold: [0.15, 0.4, 0.7],
+      },
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [route.mode]);
+
+  const navigateToApp = () => {
+    setRoute({ mode: 'app' });
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/app');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const navigateToHome = () => {
+    setRoute({ mode: 'home' });
+    setActiveSection('hero');
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const scrollToSection = (sectionId: string) => {
+    if (route.mode !== 'home') {
+      setRoute({ mode: 'home' });
+      setActiveSection(sectionId);
+      if (typeof window !== 'undefined') {
+        window.history.pushState({}, '', `/#${sectionId}`);
+      }
+      window.requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 40);
+      });
+      return;
+    }
+
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -83,38 +161,34 @@ export default function App() {
           {/* Center Nav Links */}
           <nav
             aria-label="التنقل الرئيسي"
-            className="hidden lg:flex items-center gap-7 text-sm font-normal text-white/75"
+            className="font-almarai hidden lg:flex items-center gap-7 text-sm"
           >
-            <a
-              href="#hero"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
-            >
-              الرئيسية
-            </a>
-            <a
-              href="#apps"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
-            >
-              الشعارات
-            </a>
-            <a
-              href="#showcase"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
-            >
-              المكتبة والشات
-            </a>
-            <a
-              href="#upcoming"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
-            >
-              قريباً
-            </a>
-            <a
-              href="#social"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
-            >
-              التواصل
-            </a>
+            {[
+              { id: 'hero', label: 'الرئيسية' },
+              { id: 'apps', label: 'التطبيقات' },
+              { id: 'showcase', label: 'المكتبة والشات' },
+              { id: 'upcoming', label: 'قريباً' },
+              { id: 'social', label: 'التواصل' },
+            ].map((item) => {
+              const isActive = route.mode === 'home' && activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(item.id);
+                  }}
+                  className={`transition-colors whitespace-nowrap shrink-0 py-1.5 border-b-2 ${
+                    isActive
+                      ? 'text-white font-bold border-white/75'
+                      : 'text-slate-300 font-light border-transparent hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
           {/* Far Left (RTL end): Three Clean Lines ONLY (No text, no background, no frame) */}
@@ -135,33 +209,45 @@ export default function App() {
       </header>
 
       <main className="relative z-10">
-        {/* Compact Icon-Only Upper Social Strip */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-7 flex justify-center">
-          <CompactSocialIcons />
-        </div>
+        {route.mode === 'share' ? (
+          <ShareWorkPage
+            workType={route.type}
+            workId={route.id}
+            overrides={route.overrides}
+            onNavigateToApp={navigateToApp}
+            onBackHome={navigateToHome}
+          />
+        ) : route.mode === 'app' ? (
+          <DirectDownloadPage onBackHome={navigateToHome} />
+        ) : (
+          <>
+            {/* Compact Icon-Only Social Strip */}
+            <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-7 flex justify-center">
+              <CompactSocialIcons />
+            </div>
 
         {/* Hero Section */}
         <section
           id="hero"
-          className="max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-16 sm:pt-12 sm:pb-24 text-center"
+          className="scroll-mt-24 max-w-5xl mx-auto px-5 sm:px-8 pt-8 pb-8 sm:pt-10 sm:pb-10 text-center"
         >
-          <p className="font-latin text-xs sm:text-sm font-semibold tracking-wide text-white/75">
+          <p className="font-latin text-xs sm:text-sm font-semibold tracking-wide text-slate-400">
             <span className="text-white">I CINEMA</span>
-            <span className="mx-2.5 text-white/35" aria-hidden="true">
+            <span className="mx-2.5 text-slate-600" aria-hidden="true">
               ·
             </span>
             <span className="text-[#FACC15]">I CHAT</span>
           </p>
 
-          <p className="mt-4 mb-8 font-arabic-display text-sm sm:text-base font-medium text-white/90">
+          <p className="font-almarai mt-4 mb-8 text-sm sm:text-base font-light text-slate-300">
             عالم واحد يجمع العائلة
           </p>
 
-          <h1 className="font-arabic-display text-3xl sm:text-5xl lg:text-[3.4rem] font-bold text-glass-white leading-[1.24] tracking-tight max-w-4xl mx-auto [text-wrap:balance]">
+          <h1 className="font-almarai text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-glass-white leading-[1.24] tracking-tight max-w-4xl mx-auto [text-wrap:balance]">
             ترفيه سينمائي شامل لكل الفئات، وتعارف عفوي برسائل مؤقتة
           </h1>
 
-          <p className="font-arabic-body mt-6 text-base sm:text-lg font-normal text-white/75 max-w-2xl mx-auto leading-relaxed">
+          <p className="font-almarai mt-6 text-base sm:text-lg font-light text-slate-300 max-w-2xl mx-auto leading-relaxed">
             اكتشف مكتبة متجددة من الأفلام والمسلسلات تناسب الأطفال والعائلة والأفراد في{' '}
             <span className="font-latin font-bold text-white" dir="ltr">
               I CINEMA
@@ -173,90 +259,56 @@ export default function App() {
             </span>
             .
           </p>
-
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setDownloadModalOpen(true)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-[#C6140B] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-110 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="w-4 h-4 shrink-0" />
-              <span>تحميل تطبيق I CINEMA</span>
-            </button>
-
-            <a
-              href="https://chat.i-cinema.live"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-all whitespace-nowrap shrink-0"
-            >
-              <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>الدخول إلى I CHAT</span>
-              <ArrowUpLeft className="w-4 h-4 shrink-0" />
-            </a>
-          </div>
         </section>
 
-        {/* Section 2: Open Brand Strip (#04151F Divider Bar Accent, Center Straight #C6140B I, Animated Yellow/White Chat Mark) */}
+        {/* Section 2: Two Borderless Floating Glass App Circles Below Hero Text (No Square Box, No Extra Center Circle) */}
         <section
           id="apps"
-          className="border-t border-white/10 bg-[#04151F]/55 backdrop-blur-md"
+          className="scroll-mt-24 max-w-4xl mx-auto px-5 sm:px-8 pt-4 pb-14 sm:pb-16"
         >
-          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-10 items-center">
-              {/* Right: I CINEMA Frameless */}
-              <div className="flex flex-col items-center md:items-start text-center md:text-right">
-                <div className="flex items-center gap-2.5 mb-3">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C6140B]" aria-hidden="true" />
-                  <span
-                    className="font-logo-wide text-lg sm:text-xl text-white tracking-wider"
-                    dir="ltr"
-                  >
-                    I CINEMA
-                  </span>
-                </div>
-                <p className="font-arabic-body text-sm sm:text-base text-white/75 leading-relaxed max-w-xs">
-                  مكتبة شاملة من الأفلام والمسلسلات تلائم الأطفال والعائلة والأفراد في
-                  تجربة مشاهدة هادئة ومريحة.
-                </p>
-                <div className="mt-5 h-[2px] w-24 bg-gradient-to-l from-[#C6140B] via-white/70 to-transparent" />
-                <button
-                  type="button"
-                  onClick={() => setDownloadModalOpen(true)}
-                  className="glass-control mt-6 inline-flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm font-bold text-white hover:border-[#C6140B] transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Download className="w-4 h-4 text-[#C6140B] shrink-0" />
-                  <span>تحميل التطبيق</span>
-                </button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-12 sm:gap-20">
+            {/* I CINEMA Floating Glass Circle with White Film Icon */}
+            <div className="flex flex-col items-center text-center">
+              <div className="glass-control w-16 h-16 rounded-full flex items-center justify-center border-[#C6140B]/60">
+                <Film className="w-7 h-7 text-white shrink-0" />
               </div>
+              <span
+                className="font-logo-wide text-sm text-glass-white tracking-wider mt-3"
+                dir="ltr"
+              >
+                I CINEMA
+              </span>
+              <p className="font-almarai text-xs sm:text-sm font-light text-slate-400 mt-1 max-w-[200px]">
+                مكتبة شاملة للأطفال والعائلة والأفراد
+              </p>
+              <button
+                type="button"
+                onClick={navigateToApp}
+                className="glass-control font-almarai mt-3.5 px-4 py-2 rounded-xl text-xs font-bold text-white border-[#C6140B]/60 hover:bg-[#C6140B] transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>تحميل التطبيق</span>
+              </button>
+            </div>
 
-              {/* Center: Enlarged Standalone Straight #C6140B I inside #101E29 Glass Circle */}
-              <div className="flex flex-col items-center justify-center text-center py-4">
-                <div className="glass-box w-36 h-36 sm:w-44 sm:h-44 rounded-full flex items-center justify-center">
-                  <StraightRedI size="xl" />
-                </div>
-                <p className="mt-5 font-arabic-body text-xs sm:text-sm text-white/65 max-w-[220px]">
-                  بوابة موحدة تجمع الترفيه السينمائي والتواصل الفوري
-                </p>
+            {/* I CHAT Floating Glass Circle with Yellow MessageCircle Icon Only (No Written Name) */}
+            <div className="flex flex-col items-center text-center">
+              <div className="glass-control w-16 h-16 rounded-full flex items-center justify-center border-[#FACC15]/60">
+                <MessageCircle className="w-7 h-7 text-[#FACC15] shrink-0" />
               </div>
-
-              {/* Left: Enlarged Animated Yellow + White Chat Emblem ONLY (No Written Name) + Domain Display */}
-              <div className="flex flex-col items-center md:items-end text-center md:text-left">
-                <AnimatedYellowWhiteChatEmblem />
-                <p className="mt-5 font-arabic-body text-sm text-white/75 max-w-xs md:text-left">
-                  دردشة وتعارف مباشر برسائل مؤقتة وترجمة فورية وتحديات ممتعة
-                </p>
-                <a
-                  href="https://chat.i-cinema.live"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  dir="ltr"
-                  className="glass-control mt-5 inline-flex items-center gap-2.5 px-5 py-3 rounded-xl font-latin text-sm font-bold text-[#FACC15] hover:bg-[#FACC15] hover:text-[#020F17] transition-all whitespace-nowrap shrink-0"
-                >
-                  <span>chat.i-cinema.live</span>
-                  <ExternalLink className="w-4 h-4 shrink-0" />
-                </a>
-              </div>
+              <p className="font-almarai text-xs sm:text-sm font-light text-slate-400 mt-3 max-w-[210px]">
+                دردشة وتعارف برسائل مؤقتة وترجمة فورية
+              </p>
+              <a
+                href="https://chat.i-cinema.live"
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="glass-control mt-3.5 px-4 py-2 rounded-xl font-latin text-xs font-bold text-[#FACC15] border-[#FACC15]/45 hover:bg-[#FACC15] hover:text-[#020F17] transition-all whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              >
+                <span>chat.i-cinema.live</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </a>
             </div>
           </div>
         </section>
@@ -264,13 +316,13 @@ export default function App() {
         {/* Section 3: Glassmorphic Service Showcase Cards (#101E29 Glass Boxes) */}
         <section
           id="showcase"
-          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/10"
+          className="scroll-mt-24 max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
             {/* Card 1: I CINEMA (#101E29 Glass Surface) */}
             <article
               id="cinema-card"
-              className="glass-box flex flex-col rounded-2xl overflow-hidden"
+              className="scroll-mt-24 glass-box flex flex-col rounded-2xl overflow-hidden"
             >
               <div className="relative aspect-video w-full overflow-hidden bg-[#04151F]">
                 {!cinemaImgError ? (
@@ -305,10 +357,10 @@ export default function App() {
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-glass-white">
+                  <h2 className="font-almarai text-xl sm:text-2xl font-extrabold text-glass-white">
                     مكتبة شاملة تجمع الأفلام والمسلسلات لكل الفئات
                   </h2>
-                  <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                  <p className="font-almarai mt-3 text-sm sm:text-base font-light text-slate-300 leading-relaxed">
                     استمتع بمحتوى متكامل يضم{' '}
                     <span className="font-bold text-white">
                       محتوى عائلي، فردي، للأطفال، وعام
@@ -336,10 +388,10 @@ export default function App() {
                 <div className="mt-7">
                   <button
                     type="button"
-                    onClick={() => setDownloadModalOpen(true)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold text-white bg-[#C6140B] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
+                    onClick={navigateToApp}
+                    className="font-almarai w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-white bg-[#C6140B] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
                   >
-                    <Download className="w-4 h-4 shrink-0" />
+                    <Download className="w-5 h-5 shrink-0" />
                     <span>تحميل تطبيق I CINEMA</span>
                   </button>
                 </div>
@@ -349,7 +401,7 @@ export default function App() {
             {/* Card 2: I CHAT (#101E29 Glass Surface with Yellow & White Identity) */}
             <article
               id="chat-card"
-              className="glass-box flex flex-col rounded-2xl overflow-hidden border-yellow-400/25"
+              className="scroll-mt-24 glass-box flex flex-col rounded-2xl overflow-hidden border-yellow-400/25"
             >
               <div className="relative aspect-video w-full overflow-hidden bg-[#04151F]">
                 {!chatImgError ? (
@@ -384,10 +436,10 @@ export default function App() {
 
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <h2 className="font-arabic-display text-xl sm:text-2xl font-bold text-glass-white">
+                  <h2 className="font-almarai text-xl sm:text-2xl font-extrabold text-glass-white">
                     تعارف مع أشخاص مجهولين الهوية وتحديات تفاعلية
                   </h2>
-                  <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+                  <p className="font-almarai mt-3 text-sm sm:text-base font-light text-slate-300 leading-relaxed">
                     منصة تعارف فورية تمنحك محادثات{' '}
                     <span className="font-bold text-[#FACC15]">برسائل مؤقتة</span> بين{' '}
                     <span className="font-bold text-white">أشخاص مجهولين الهوية</span>،
@@ -428,7 +480,7 @@ export default function App() {
                     href="https://chat.i-cinema.live"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-all whitespace-nowrap"
+                    className="font-almarai w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-[#020F17] bg-[#FACC15] border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] hover:bg-[#FDE047] transition-all whitespace-nowrap"
                   >
                     <MessageCircle className="w-5 h-5 shrink-0" />
                     <span>ابدأ المحادثة الآن</span>
@@ -443,15 +495,17 @@ export default function App() {
         {/* Section 4: Upcoming Features (#101E29 Glass Boxes) */}
         <section
           id="upcoming"
-          className="max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/10"
+          className="scroll-mt-24 max-w-6xl mx-auto px-5 sm:px-8 py-14 sm:py-20 border-t border-white/10"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
-              <p className="text-xs font-bold text-[#FACC15] mb-2">التطوير المستمر</p>
-              <h2 className="font-arabic-display text-2xl sm:text-3xl font-bold text-glass-white leading-snug [text-wrap:balance]">
+              <p className="font-almarai text-xs font-bold text-[#FACC15] mb-2">
+                التطوير المستمر
+              </p>
+              <h2 className="font-almarai text-2xl sm:text-3xl font-extrabold text-glass-white leading-snug [text-wrap:balance]">
                 قريباً: غرف المشاهدة الجماعية والدردشة التفاعلية
               </h2>
-              <p className="font-arabic-body mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
+              <p className="font-almarai mt-3 text-sm sm:text-base font-light text-slate-300 leading-relaxed">
                 نوسع التجربة بإضافات جديدة تجمع الأهل والأصدقاء في وقت واحد بسهولة
                 وتناغم.
               </p>
@@ -461,12 +515,12 @@ export default function App() {
               <div className="glass-box p-6 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm font-bold text-[#C6140B] tabular-nums">01.</span>
-                  <Users className="w-5 h-5 text-white/75" />
+                  <Users className="w-5 h-5 text-slate-300" />
                 </div>
-                <h3 className="font-arabic-display text-lg font-bold text-white">
+                <h3 className="font-almarai text-lg font-extrabold text-glass-white">
                   غرف المشاهدة الجماعية
                 </h3>
-                <p className="font-arabic-body mt-2 text-sm text-white/75 leading-relaxed">
+                <p className="font-almarai mt-2 text-sm font-light text-slate-300 leading-relaxed">
                   شاهد أفلامك ومسلسلاتك مع العائلة أو الأصدقاء في اللحظة نفسها من أي
                   مكان.
                 </p>
@@ -475,29 +529,31 @@ export default function App() {
               <div className="glass-box p-6 rounded-2xl">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-sm font-bold text-[#FACC15] tabular-nums">02.</span>
-                  <Sparkles className="w-5 h-5 text-white/75" />
+                  <Sparkles className="w-5 h-5 text-slate-300" />
                 </div>
-                <h3 className="font-arabic-display text-lg font-bold text-white">
+                <h3 className="font-almarai text-lg font-extrabold text-glass-white">
                   غرف الدردشة والتفاعل
                 </h3>
-                <p className="font-arabic-body mt-2 text-sm text-white/75 leading-relaxed">
+                <p className="font-almarai mt-2 text-sm font-light text-slate-300 leading-relaxed">
                   انضم إلى غرف دردشة جديدة مع تحديات تفاعلية ومهام يومية ممتعة.
                 </p>
               </div>
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       {/* Footer Horizontal Bar (#04151F Glass Surface) */}
-      <footer id="social" className="glass-bar relative z-10 border-t">
+      <footer id="social" className="scroll-mt-24 glass-bar relative z-10 border-t">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/10">
             <div>
               <p className="font-logo-wide text-base text-white" dir="ltr">
                 I CINEMA · I CHAT
               </p>
-              <p className="font-arabic-body mt-2 text-sm text-white/70 max-w-md">
+              <p className="font-almarai mt-2 text-sm font-light text-slate-400 max-w-md">
                 تواصل معنا وتابع آخر التحديثات والإضافات الجديدة عبر الحسابات الرسمية.
               </p>
             </div>
@@ -525,7 +581,7 @@ export default function App() {
             <div className="flex items-center gap-5">
               <button
                 type="button"
-                onClick={() => setDownloadModalOpen(true)}
+                onClick={navigateToApp}
                 className="hover:text-white transition-colors cursor-pointer whitespace-nowrap"
               >
                 تحميل I CINEMA
@@ -546,14 +602,10 @@ export default function App() {
 
       <SideDrawer
         isOpen={drawerOpen}
+        activeSection={route.mode === 'home' ? activeSection : ''}
         onClose={() => setDrawerOpen(false)}
-        onOpenDownload={() => setDownloadModalOpen(true)}
+        onOpenDownload={navigateToApp}
         onNavigateSection={scrollToSection}
-      />
-
-      <DownloadModal
-        isOpen={downloadModalOpen}
-        onClose={() => setDownloadModalOpen(false)}
       />
     </div>
   );

@@ -12,6 +12,7 @@ import { SOCIAL_LINKS } from './SocialLinks';
 
 interface SideDrawerProps {
   isOpen: boolean;
+  activeSection?: string;
   onClose: () => void;
   onOpenDownload: () => void;
   onNavigateSection: (sectionId: string) => void;
@@ -19,23 +20,52 @@ interface SideDrawerProps {
 
 export const SideDrawer: React.FC<SideDrawerProps> = ({
   isOpen,
+  activeSection = 'hero',
   onClose,
   onOpenDownload,
   onNavigateSection,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
 
   const handleLinkClick = (sectionId: string) => {
     onClose();
     onNavigateSection(sectionId);
   };
+
+  const navItems = [
+    {
+      id: 'hero',
+      label: 'الرئيسية',
+      icon: <Home className="w-4 h-4 text-[#C6140B] shrink-0" />,
+    },
+    {
+      id: 'apps',
+      label: 'I CINEMA و I CHAT',
+      icon: <Film className="w-4 h-4 text-white shrink-0" />,
+    },
+    {
+      id: 'showcase',
+      label: 'تفاصيل المكتبة والشات',
+      icon: <MessageCircle className="w-4 h-4 text-[#FACC15] shrink-0" />,
+    },
+    {
+      id: 'upcoming',
+      label: 'المميزات القادمة',
+      icon: <Sparkles className="w-4 h-4 text-slate-300 shrink-0" />,
+    },
+  ];
 
   return (
     <div
@@ -61,7 +91,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           <div className="flex items-center justify-between pb-5 border-b border-white/12">
             <div className="flex items-center gap-3" dir="ltr">
               <StraightRedI size="sm" />
-              <span className="font-logo-wide text-xs text-white uppercase">
+              <span className="font-logo-wide text-xs text-glass-white uppercase">
                 PLATFORM
               </span>
             </div>
@@ -76,41 +106,24 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
           </div>
 
           <nav className="mt-5 flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={() => handleLinkClick('hero')}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/85 hover:text-white hover:bg-white/[0.08] transition-colors text-right cursor-pointer"
-            >
-              <Home className="w-4 h-4 text-[#C6140B] shrink-0" />
-              <span>الرئيسية</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleLinkClick('apps')}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/85 hover:text-white hover:bg-white/[0.08] transition-colors text-right cursor-pointer"
-            >
-              <Film className="w-4 h-4 text-white shrink-0" />
-              <span>I CINEMA و I CHAT</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleLinkClick('showcase')}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/85 hover:text-white hover:bg-white/[0.08] transition-colors text-right cursor-pointer"
-            >
-              <MessageCircle className="w-4 h-4 text-[#FACC15] shrink-0" />
-              <span>تفاصيل المكتبة والشات</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleLinkClick('upcoming')}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-white/85 hover:text-white hover:bg-white/[0.08] transition-colors text-right cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-indigo-300 shrink-0" />
-              <span>المميزات القادمة</span>
-            </button>
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleLinkClick(item.id)}
+                  className={`font-almarai w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors text-right cursor-pointer ${
+                    isActive
+                      ? 'bg-white/[0.09] text-white font-bold'
+                      : 'text-slate-300 font-light hover:text-white hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
           </nav>
 
           <div className="mt-5 pt-5 border-t border-white/12 flex flex-col gap-2.5">
@@ -120,7 +133,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                 onClose();
                 onOpenDownload();
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#C6140B] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
+              className="font-almarai w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#C6140B] border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>تحميل تطبيق I CINEMA</span>
@@ -130,7 +143,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
               href="https://chat.i-cinema.live"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-colors whitespace-nowrap"
+              className="font-almarai w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-colors whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4 shrink-0" />
               <span>ابدأ المحادثة في I CHAT</span>
@@ -140,7 +153,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
 
         {/* Isolated Social Accounts at Bottom */}
         <div className="pt-5 mt-5 border-t border-white/12">
-          <p className="text-xs font-medium text-white/60 mb-3">
+          <p className="font-almarai text-xs font-light text-slate-400 mb-3">
             حسابات التواصل الاجتماعي
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -150,7 +163,7 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="glass-control flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-white/[0.1] transition-colors whitespace-nowrap"
+                className="glass-control font-almarai flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-light text-slate-300 hover:text-white hover:bg-white/[0.1] transition-colors whitespace-nowrap"
               >
                 <span className="text-[#FACC15] shrink-0">{item.icon}</span>
                 <span className="truncate">{item.label}</span>

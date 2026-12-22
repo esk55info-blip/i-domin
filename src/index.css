@@ -2,7 +2,7 @@
 
 @layer base {
   html {
-    font-family: "Dubai", "Almarai", "Readex Pro", system-ui, -apple-system, sans-serif;
+    font-family: "Almarai", system-ui, -apple-system, sans-serif;
     background-color: #020f17;
     color: #ffffff;
   }
@@ -16,13 +16,10 @@
   }
 }
 
-.font-arabic-display {
-  font-family: "Readex Pro", "Dubai", "Almarai", sans-serif;
-}
-
+.font-arabic-display,
 .font-arabic-body,
 .font-almarai {
-  font-family: "Almarai", "Dubai", sans-serif;
+  font-family: "Almarai", system-ui, -apple-system, sans-serif;
 }
 
 .font-latin {
