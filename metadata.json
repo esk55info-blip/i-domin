@@ -1,0 +1,6 @@
+{
+  "name": "صفحة بداية الموقع",
+  "description": "صفحة تأسيسية نظيفة جاهزة لبدء تصميم وبناء الموقع.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
