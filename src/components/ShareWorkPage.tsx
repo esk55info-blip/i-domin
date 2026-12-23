@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -13,7 +13,6 @@ import {
 import {
   applyNotFoundDocumentSeo,
   applyWorkDocumentSeo,
-  buildAppDeepLink,
   buildCanonicalWatchUrl,
   fetchShareWork,
   MediaType,
@@ -31,8 +30,6 @@ interface ShareWorkPageProps {
   onNavigateToWatch?: (slug: string) => void;
   onBackHome: () => void;
 }
-
-type AppCheckStatus = 'checking' | 'installed' | 'not-installed';
 
 export const ShareWorkPage: React.FC<ShareWorkPageProps> = ({
   workType,
@@ -52,11 +49,32 @@ export const ShareWorkPage: React.FC<ShareWorkPageProps> = ({
   const [posterError, setPosterError] = useState(false);
   const [backdropError, setBackdropError] = useState(false);
   const [failedCastPhotos, setFailedCastPhotos] = useState<Record<number, boolean>>({});
-  const [appStatus, setAppStatus] = useState<AppCheckStatus>('checking');
   const [openingApp, setOpeningApp] = useState(false);
   const [copied, setCopied] = useState(false);
+  const openTimerRef = useRef<number | null>(null);
+  const cleanupListenersRef = useRef<(() => void) | null>(null);
+
+  const clearPendingAppOpen = () => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+    if (cleanupListenersRef.current) {
+      cleanupListenersRef.current();
+      cleanupListenersRef.current = null;
+    }
+  };
 
   useEffect(() => {
+    return () => {
+      clearPendingAppOpen();
+    };
+  }, []);
+
+  useEffect(() => {
+    clearPendingAppOpen();
+    setOpeningApp(false);
+
     if (invalidRoute) {
       setLoading(false);
       setNotFound(true);
@@ -104,98 +122,44 @@ export const ShareWorkPage: React.FC<ShareWorkPageProps> = ({
     };
   }, [workType, workId, workQuery, workYear, invalidRoute, overrides]);
 
-  // Automatic silent check whether I CINEMA app handles the custom scheme on this device
-  useEffect(() => {
-    if (!work) return;
-    let settled = false;
-    setAppStatus('checking');
-    setOpeningApp(false);
-
-    const deepLink = buildAppDeepLink(work.type, work.id);
-    const probeFrame = document.createElement('iframe');
-    probeFrame.style.display = 'none';
-    probeFrame.setAttribute('aria-hidden', 'true');
-
-    const markInstalled = () => {
-      if (settled) return;
-      settled = true;
-      setAppStatus('installed');
-      cleanup();
-    };
-
-    const handleVisibility = () => {
-      if (document.hidden) {
-        markInstalled();
-      }
-    };
-
-    const cleanup = () => {
-      document.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('pagehide', markInstalled);
-      window.removeEventListener('blur', markInstalled);
-      if (probeFrame.parentNode) {
-        probeFrame.parentNode.removeChild(probeFrame);
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('pagehide', markInstalled);
-    window.addEventListener('blur', markInstalled);
-
-    try {
-      probeFrame.src = deepLink;
-      document.body.appendChild(probeFrame);
-    } catch {
-      // Ignore probe block by strict browsers
-    }
-
-    const timer = window.setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      setAppStatus(document.hidden ? 'installed' : 'not-installed');
-      cleanup();
-    }, 1100);
-
-    return () => {
-      settled = true;
-      window.clearTimeout(timer);
-      cleanup();
-    };
-  }, [work]);
-
   const handleWatchInApp = () => {
     if (!work) return;
-    const deepLink = buildAppDeepLink(work.type, work.id);
+    const fallbackUrl = `${window.location.origin}/app`;
+    const isAndroid = /android/i.test(navigator.userAgent);
+
+    if (!isAndroid) {
+      onNavigateToApp();
+      return;
+    }
+
+    clearPendingAppOpen();
     setOpeningApp(true);
 
-    let appOpened = false;
-    const onHiddenOrBlur = () => {
+    const onLeavePage = () => {
       if (document.hidden) {
-        appOpened = true;
-        setAppStatus('installed');
+        clearPendingAppOpen();
         setOpeningApp(false);
-        cleanup();
       }
     };
 
     const cleanup = () => {
-      document.removeEventListener('visibilitychange', onHiddenOrBlur);
-      window.removeEventListener('pagehide', onHiddenOrBlur);
+      document.removeEventListener('visibilitychange', onLeavePage);
+      window.removeEventListener('pagehide', onLeavePage);
     };
 
-    document.addEventListener('visibilitychange', onHiddenOrBlur);
-    window.addEventListener('pagehide', onHiddenOrBlur);
+    document.addEventListener('visibilitychange', onLeavePage);
+    window.addEventListener('pagehide', onLeavePage);
+    cleanupListenersRef.current = cleanup;
 
-    window.location.href = deepLink;
+    const sharePath = `i-cinema.live/share?type=${encodeURIComponent(work.type)}&id=${encodeURIComponent(work.id)}`;
+    const intentUrl = `intent://${sharePath}#Intent;scheme=https;package=com.cinema.i;S.browser_fallback_url=${encodeURIComponent(fallbackUrl)};end`;
 
-    window.setTimeout(() => {
-      cleanup();
+    window.location.href = intentUrl;
+
+    openTimerRef.current = window.setTimeout(() => {
+      clearPendingAppOpen();
       setOpeningApp(false);
-      if (!appOpened && !document.hidden) {
-        setAppStatus('not-installed');
-        onNavigateToApp();
-      }
-    }, 1400);
+    }, 1500);
   };
 
   const handleCopyLink = async () => {
@@ -441,58 +405,32 @@ export const ShareWorkPage: React.FC<ShareWorkPageProps> = ({
               </div>
             )}
 
-            {/* Automatic App Check CTA */}
+            {/* Watch In App & Download CTA */}
             {!loading && work && (
-              <div className="mt-6 max-w-md mx-auto md:mx-0">
-                {appStatus === 'checking' ? (
-                  <div className="w-full py-3.5 px-6 rounded-xl bg-white/[0.04] inline-flex items-center justify-center gap-2.5 text-sm font-almarai text-slate-300">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#FACC15] shrink-0" />
-                    <span>جاري التحقق التلقائي من توفر التطبيق...</span>
-                  </div>
-                ) : appStatus === 'installed' ? (
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={handleWatchInApp}
-                      disabled={openingApp}
-                      className="font-almarai w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-all whitespace-nowrap cursor-pointer disabled:opacity-75"
-                    >
-                      {openingApp ? (
-                        <Loader2 className="w-5 h-5 animate-spin shrink-0" />
-                      ) : (
-                        <Play className="w-5 h-5 fill-[#020F17] shrink-0" />
-                      )}
-                      <span>
-                        {openingApp ? 'جاري الفتح في التطبيق...' : 'شاهد الآن'}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onNavigateToApp}
-                      className="font-almarai text-xs font-light text-slate-400 hover:text-white transition-colors cursor-pointer"
-                    >
-                      لم يفتح التطبيق؟ انتقل لصفحة التحميل المباشر
-                    </button>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      onClick={onNavigateToApp}
-                      className="font-almarai w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-white bg-[#C6140B] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
-                    >
-                      <Download className="w-5 h-5 shrink-0" />
-                      <span>تحميل مباشر للمشاهدة</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleWatchInApp}
-                      className="font-almarai text-xs font-light text-slate-400 hover:text-[#FACC15] transition-colors cursor-pointer"
-                    >
-                      لديك التطبيق مثبتاً؟ اضغط هنا للانتقال للمشاهدة مباشرة
-                    </button>
-                  </div>
-                )}
+              <div className="mt-6 max-w-md mx-auto md:mx-0 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={handleWatchInApp}
+                  disabled={openingApp}
+                  className="font-almarai w-full inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-base sm:text-lg font-extrabold text-[#020F17] bg-[#FACC15] hover:bg-[#FDE047] transition-all whitespace-nowrap cursor-pointer disabled:opacity-75"
+                >
+                  {openingApp ? (
+                    <Loader2 className="w-5 h-5 animate-spin shrink-0" />
+                  ) : (
+                    <Play className="w-5 h-5 fill-[#020F17] shrink-0" />
+                  )}
+                  <span>
+                    {openingApp ? 'جاري الفتح في التطبيق...' : 'شاهد الآن في التطبيق'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onNavigateToApp}
+                  className="font-almarai w-full inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl text-sm font-extrabold text-white bg-[#C6140B] hover:brightness-110 transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>ليس لديك التطبيق؟ تحميل مباشر</span>
+                </button>
               </div>
             )}
           </div>
