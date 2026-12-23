@@ -1,7 +1,11 @@
 name = "i-cinema"
 compatibility_date = "2026-01-01"
-pages_build_output_dir = "dist"
+main = "worker/index.ts"
 
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
 [vars]
 SITE_URL = "https://i-cinema.live"
 
