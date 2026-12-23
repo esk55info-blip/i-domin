@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cinema.i",
+      "sha256_cert_fingerprints": [
+        "D8:48:91:0B:58:D4:0A:10:92:82:5C:06:1A:0B:74:BE:93:25:67:B0:A6:44:AD:67:73:AD:39:5C:F5:AE:43:8A"
+      ]
+    }
+  }
+]
